@@ -37,6 +37,16 @@ CERTIFICATE_T = TypeVar("CERTIFICATE_T", bound="RTCCertificate")
 
 logger = logging.getLogger(__name__)
 
+fingerprint_algorithms = {
+    "sha-1": "SHA1",
+    "sha-224": "SHA224",
+    "sha-256": "SHA256",
+    "sha-384": "SHA384",
+    "sha-512": "SHA512",
+    "shake128": "SHAKE128",
+    "shake256": "SHAKE256",
+}
+
 
 @dataclass(frozen=True)
 class SRTPProtectionProfile:
@@ -431,12 +441,15 @@ class RTCDtlsTransport(AsyncIOEventEmitter):
 
         # check remote fingerprint
         x509 = self._ssl.get_peer_certificate()
-        remote_fingerprint = certificate_digest(x509)
         fingerprint_is_valid = False
         for f in remoteParameters.fingerprints:
+            algorithm = f.algorithm.lower()
             if (
-                f.algorithm.lower() == "sha-256"
-                and f.value.lower() == remote_fingerprint.lower()
+                algorithm in fingerprint_algorithms
+                and f.value.lower()
+                == x509.digest(fingerprint_algorithms[algorithm])
+                .decode("ascii")
+                .lower()
             ):
                 fingerprint_is_valid = True
                 break
