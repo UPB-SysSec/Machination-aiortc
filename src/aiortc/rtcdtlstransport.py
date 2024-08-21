@@ -48,6 +48,17 @@ fingerprint_algorithms = {
 }
 
 
+SSLKEYLOGFILE = os.getenv("SSLKEYLOGFILE")
+if SSLKEYLOGFILE:
+    logger.warning("Logging all TLS keys to %s", SSLKEYLOGFILE)
+
+def _ssl_keylog(_ssl: SSL.Connection, line: bytes) -> None:
+    if SSLKEYLOGFILE:
+        with open(SSLKEYLOGFILE, "ab") as f:
+            f.write(line)
+            f.write(b"\n")
+
+
 @dataclass(frozen=True)
 class SRTPProtectionProfile:
     libsrtp_profile: int
@@ -199,6 +210,8 @@ class RTCCertificate:
         ctx.set_verify(
             SSL.VERIFY_PEER | SSL.VERIFY_FAIL_IF_NO_PEER_CERT, lambda *args: 1
         )
+        if SSLKEYLOGFILE:
+            ctx.set_keylog_callback(_ssl_keylog)
         ctx.use_certificate(self._cert)
         ctx.use_privatekey(self._key)
         ctx.set_cipher_list(
