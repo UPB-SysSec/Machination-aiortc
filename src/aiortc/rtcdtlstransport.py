@@ -52,6 +52,7 @@ SSLKEYLOGFILE = os.getenv("SSLKEYLOGFILE")
 if SSLKEYLOGFILE:
     logger.warning("Logging all TLS keys to %s", SSLKEYLOGFILE)
 
+
 def _ssl_keylog(_ssl: SSL.Connection, line: bytes) -> None:
     if SSLKEYLOGFILE:
         with open(SSLKEYLOGFILE, "ab") as f:
