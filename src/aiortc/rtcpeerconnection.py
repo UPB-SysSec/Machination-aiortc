@@ -615,10 +615,12 @@ class RTCPeerConnection(AsyncIOEventEmitter):
 
         # offer codecs
         for transceiver in self.__transceivers:
-            transceiver._codecs = filter_preferred_codecs(
-                CODECS[transceiver.kind][:], transceiver._preferred_codecs
-            )
-            transceiver._headerExtensions = HEADER_EXTENSIONS[transceiver.kind][:]
+            if not transceiver._pin_codecs:
+                transceiver._codecs = filter_preferred_codecs(
+                    CODECS[transceiver.kind][:], transceiver._preferred_codecs
+                )
+            if not transceiver._pin_extensions:
+                transceiver._headerExtensions = HEADER_EXTENSIONS[transceiver.kind][:]
 
         mids = self.__seenMids.copy()
 

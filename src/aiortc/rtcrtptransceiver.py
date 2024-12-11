@@ -47,6 +47,9 @@ class RTCRtpTransceiver:
         self._codecs: List[RTCRtpCodecParameters] = []
         self._headerExtensions: List[RTCRtpHeaderExtensionParameters] = []
 
+        self._pin_codecs = False
+        self._pin_extensions = False
+
     @property
     def currentDirection(self) -> Optional[str]:
         """
