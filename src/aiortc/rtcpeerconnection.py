@@ -236,12 +236,22 @@ def create_media_description_for_transceiver(
     media.rtcp_host = DISCARD_HOST
     media.rtcp_port = DISCARD_PORT
     media.rtcp_mux = True
-    media.ssrc = [sdp.SsrcDescription(ssrc=transceiver.sender._ssrc, cname=cname)]
+    media.ssrc = [
+        sdp.SsrcDescription(
+            ssrc=transceiver.sender._ssrc,
+            msid=transceiver.sender._stream_id + " " + transceiver.sender._track_id,
+            cname=cname,
+        )
+    ]
 
     # if RTX is enabled, add corresponding SSRC
     if next(filter(is_rtx, media.rtp.codecs), None):
         media.ssrc.append(
-            sdp.SsrcDescription(ssrc=transceiver.sender._rtx_ssrc, cname=cname)
+            sdp.SsrcDescription(
+                ssrc=transceiver.sender._rtx_ssrc,
+                msid=transceiver.sender._stream_id + " " + transceiver.sender._track_id,
+                cname=cname,
+            )
         )
         media.ssrc_group = [
             sdp.GroupDescription(
