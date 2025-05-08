@@ -59,8 +59,6 @@ X509_DIGEST_ALGORITHMS = {
     "sha-256": hashes.SHA256(),
     "sha-384": hashes.SHA384(),
     "sha-512": hashes.SHA512(),
-    "shake128": hashes.SHAKE128(),
-    "shake256": hashes.SHAKE256(),
 }
 
 
