@@ -4,7 +4,12 @@ import logging
 import av.logging
 
 from .exceptions import InvalidAccessError, InvalidStateError
-from .mediastreams import AudioStreamTrack, MediaStreamTrack, VideoStreamTrack
+from .mediastreams import (
+    AudioStreamTrack,
+    MediaStreamError,
+    MediaStreamTrack,
+    VideoStreamTrack,
+)
 from .rtcconfiguration import RTCConfiguration, RTCIceServer
 from .rtcdatachannel import RTCDataChannel, RTCDataChannelParameters
 from .rtcdtlstransport import (
@@ -47,7 +52,7 @@ from .stats import (
     RTCTransportStats,
 )
 
-__version__ = "1.10.1"
+__version__ = "1.11.0"
 
 # Disable PyAV's logging framework as it can lead to thread deadlocks.
 av.logging.restore_default_callback()
@@ -59,6 +64,7 @@ __all__ = [
     "AudioStreamTrack",
     "InvalidAccessError",
     "InvalidStateError",
+    "MediaStreamError",
     "MediaStreamTrack",
     "RTCCertificate",
     "RTCConfiguration",
