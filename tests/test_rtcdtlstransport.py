@@ -80,13 +80,17 @@ class RTCCertificateTest(TestCase):
         self.assertIsInstance(expires, datetime.datetime)
 
         fingerprints = certificate.getFingerprints()
-        self.assertEqual(len(fingerprints), 3)
-        self.assertEqual(fingerprints[0].algorithm, "sha-256")
-        self.assertEqual(len(fingerprints[0].value), 95)
-        self.assertEqual(fingerprints[1].algorithm, "sha-384")
-        self.assertEqual(len(fingerprints[1].value), 143)
-        self.assertEqual(fingerprints[2].algorithm, "sha-512")
-        self.assertEqual(len(fingerprints[2].value), 191)
+        self.assertEqual(len(fingerprints), 5)
+        self.assertEqual(fingerprints[0].algorithm, "sha-1")
+        self.assertEqual(len(fingerprints[0].value), 59)
+        self.assertEqual(fingerprints[1].algorithm, "sha-224")
+        self.assertEqual(len(fingerprints[1].value), 83)
+        self.assertEqual(fingerprints[2].algorithm, "sha-256")
+        self.assertEqual(len(fingerprints[2].value), 95)
+        self.assertEqual(fingerprints[3].algorithm, "sha-384")
+        self.assertEqual(len(fingerprints[3].value), 143)
+        self.assertEqual(fingerprints[4].algorithm, "sha-512")
+        self.assertEqual(len(fingerprints[4].value), 191)
 
 
 class RTCDtlsTransportTest(TestCase):
