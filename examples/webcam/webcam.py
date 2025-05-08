@@ -7,7 +7,6 @@ import platform
 import ssl
 
 from aiohttp import web
-
 from aiortc import RTCPeerConnection, RTCRtpSender, RTCSessionDescription
 from aiortc.contrib.media import MediaPlayer, MediaRelay
 

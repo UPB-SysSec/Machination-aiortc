@@ -50,6 +50,7 @@ def _ssl_keylog(_ssl: SSL.Connection, line: bytes) -> None:
             f.write(line)
             f.write(b"\n")
 
+
 # Mapping of supported `RTCDtlsFingerprint` algorithms to the
 # corresponding argument for `x509.Certificate.fingerprint`.
 X509_DIGEST_ALGORITHMS = {
