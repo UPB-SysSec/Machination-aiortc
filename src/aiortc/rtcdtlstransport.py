@@ -734,6 +734,10 @@ class RTCDtlsTransport(AsyncIOEventEmitter):
     def _set_role(self, role: str) -> None:
         self._role = role
 
+    @property
+    def role(self) -> str:
+        return self._role
+
     def _set_state(self, state: State) -> None:
         if state != self._state:
             self.__log_debug("- %s -> %s", self._state, state)

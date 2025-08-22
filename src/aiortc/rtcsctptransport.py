@@ -681,10 +681,6 @@ class RTCSctpTransport(AsyncIOEventEmitter):
         self.mid: Optional[str] = None
 
     @property
-    def is_server(self) -> bool:
-        return self.transport.transport.role != "controlling"
-
-    @property
     def maxChannels(self) -> Optional[int]:
         """
         The maximum number of :class:`RTCDataChannel` that can be used simultaneously.
@@ -726,7 +722,9 @@ class RTCSctpTransport(AsyncIOEventEmitter):
     def setTransport(self, transport: RTCDtlsTransport) -> None:
         self.__transport = transport
 
-    async def start(self, remoteCaps: RTCSctpCapabilities, remotePort: int) -> None:
+    async def start(
+        self, remoteCaps: RTCSctpCapabilities, remotePort: int, sendInit: bool = True
+    ) -> None:
         """
         Start the transport.
         """
@@ -737,20 +735,18 @@ class RTCSctpTransport(AsyncIOEventEmitter):
 
             # configure logging
             if logger.isEnabledFor(logging.DEBUG):
-                prefix = "RTCSctpTransport(%s) " % (
-                    self.is_server and "server" or "client"
-                )
+                prefix = "RTCSctpTransport() "
                 self.__log_debug = lambda msg, *args: logger.debug(prefix + msg, *args)
 
             # initialise local channel ID counter
             # one side should be using even IDs, the other odd IDs
-            if self.is_server:
+            if self.transport.role == "client":
                 self._data_channel_id = 0
             else:
                 self._data_channel_id = 1
 
             self.__transport._register_data_receiver(self)
-            if not self.is_server:
+            if sendInit:
                 await self._init()
 
     async def stop(self) -> None:
@@ -967,7 +963,7 @@ class RTCSctpTransport(AsyncIOEventEmitter):
                     await self._receive_reconfig_param(cls.parse(param[1]))
 
         # server
-        elif isinstance(chunk, InitChunk) and self.is_server:
+        elif isinstance(chunk, InitChunk):
             self._last_received_tsn = tsn_minus_one(chunk.initial_tsn)
             self._reconfig_response_seq = tsn_minus_one(chunk.initial_tsn)
             self._remote_verification_tag = chunk.initiate_tag
@@ -999,7 +995,7 @@ class RTCSctpTransport(AsyncIOEventEmitter):
             cookie += hmac.new(self._hmac_key, cookie, "sha1").digest()
             init_ack.params.append((SCTP_STATE_COOKIE, cookie))
             await self._send_chunk(init_ack)
-        elif isinstance(chunk, CookieEchoChunk) and self.is_server:
+        elif isinstance(chunk, CookieEchoChunk):
             # check state cookie MAC
             cookie = chunk.body
             if (
@@ -1021,6 +1017,7 @@ class RTCSctpTransport(AsyncIOEventEmitter):
 
             cookie_ack = CookieAckChunk()
             await self._send_chunk(cookie_ack)
+            self._t1_cancel()
             self._set_state(self.State.ESTABLISHED)
 
         # client

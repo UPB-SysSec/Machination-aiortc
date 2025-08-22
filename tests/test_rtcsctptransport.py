@@ -56,8 +56,6 @@ async def client_and_server() -> AsyncGenerator[
     async with dummy_dtls_transport_pair() as (client_transport, server_transport):
         client = RTCSctpTransport(client_transport)
         server = RTCSctpTransport(server_transport)
-        assert client.is_server is False
-        assert server.is_server is True
 
         try:
             yield client, server
@@ -74,7 +72,6 @@ async def client_and_server() -> AsyncGenerator[
 async def client_standalone() -> AsyncGenerator[RTCSctpTransport, None]:
     async with dummy_dtls_transport_pair() as (client_transport, _):
         client = RTCSctpTransport(client_transport)
-        assert client.is_server is False
 
         try:
             yield client
@@ -676,7 +673,7 @@ class RTCSctpTransportTest(TestCase):
             self.assertEqual(client._association_state, RTCSctpTransport.State.CLOSED)
             self.assertEqual(client.state, "closed")
             self.assertEqual(server._association_state, RTCSctpTransport.State.CLOSED)
-            self.assertEqual(server.state, "connecting")
+            self.assertEqual(server.state, "closed")
 
     @asynctest
     async def test_connect_lossy_transport(self) -> None:
@@ -794,9 +791,7 @@ class RTCSctpTransportTest(TestCase):
     @asynctest
     async def test_connect_then_client_creates_data_channel(self) -> None:
         async with client_and_server() as (client, server):
-            self.assertFalse(client.is_server)
             self.assertEqual(client.maxChannels, None)
-            self.assertTrue(server.is_server)
             self.assertEqual(server.maxChannels, None)
 
             client_channels = track_channels(client)
@@ -1285,7 +1280,9 @@ class RTCSctpTransportTest(TestCase):
     @asynctest
     async def test_garbage(self) -> None:
         async with client_and_server() as (_, server):
-            await server.start(RTCSctpCapabilities(maxMessageSize=65536), 5000)
+            await server.start(
+                RTCSctpCapabilities(maxMessageSize=65536), 5000, sendInit=False
+            )
             await server._handle_data(b"garbage")
 
             # check outcome
@@ -1298,7 +1295,9 @@ class RTCSctpTransportTest(TestCase):
         data = load("sctp_init_bad_verification.bin")
 
         async with client_and_server() as (_, server):
-            await server.start(RTCSctpCapabilities(maxMessageSize=65536), 5000)
+            await server.start(
+                RTCSctpCapabilities(maxMessageSize=65536), 5000, sendInit=False
+            )
             await server._handle_data(data)
 
             # check outcome
@@ -1318,7 +1317,7 @@ class RTCSctpTransportTest(TestCase):
 
             client._send_chunk = mock_send_chunk  # type: ignore
 
-            await server.start(client.getCapabilities(), client.port)
+            await server.start(client.getCapabilities(), client.port, sendInit=False)
             await client.start(server.getCapabilities(), server.port)
 
             # check outcome
@@ -1401,7 +1400,7 @@ class RTCSctpTransportTest(TestCase):
 
         async with client_and_server() as (client, server):
             server._get_timestamp = mock_timestamp  # type: ignore
-            await server.start(client.getCapabilities(), client.port)
+            await server.start(client.getCapabilities(), client.port, sendInit=False)
             await client.start(server.getCapabilities(), server.port)
 
             # check outcome
