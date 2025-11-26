@@ -48,6 +48,8 @@ class RTCRtpTransceiver:
         self._pin_codecs = False
         self._pin_extensions = False
 
+        self._pin_mid = None
+
     @property
     def currentDirection(self) -> Optional[str]:
         """

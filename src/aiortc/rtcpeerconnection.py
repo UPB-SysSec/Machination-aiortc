@@ -714,7 +714,7 @@ class RTCPeerConnection(AsyncIOEventEmitter):
                     transceiver,
                     cname=self.__cname,
                     direction=transceiver.direction,
-                    mid=allocate_mid(mids),
+                    mid=transceiver._pin_mid or allocate_mid(mids),
                 )
             )
         if self.__sctp and self.__sctp.mid is None:
